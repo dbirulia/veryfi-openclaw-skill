@@ -19,13 +19,16 @@ Real-time OCR and data extraction API for AI agents. Extract structured data fro
 
 Sign up and grab your API credentials at **https://app.veryfi.com/api/settings/keys/**
 
-You'll need three values:
+You'll need two values:
 
 | Variable | Description |
 |----------|-------------|
 | `VERYFI_CLIENT_ID` | Your application's client ID |
-| `VERYFI_USERNAME` | Your Veryfi account username |
-| `VERYFI_API_KEY` | Your API key |
+| `VERYFI_API_KEY` | A client-scoped API key (starts with `vrfk_`) |
+
+Client-scoped keys are sent as `Authorization: Bearer $VERYFI_API_KEY` along with the `Client-Id` header. No username is required.
+
+> **Legacy keys:** API keys without the `vrfk_` prefix still work, using `Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY` plus `Client-Id`. Swap that header into the examples below if you're on a legacy key; new setups should create a `vrfk_` key.
 
 ## Installation
 
@@ -45,8 +48,7 @@ Clone this repository and place the `SKILL.md` file in your OpenClaw skills dire
 
 ```bash
 export VERYFI_CLIENT_ID="your_client_id_here"
-export VERYFI_USERNAME="your_username_here"
-export VERYFI_API_KEY="your_api_key_here"
+export VERYFI_API_KEY="vrfk_your_api_key_here"
 ```
 
 ### OpenClaw Config
@@ -58,7 +60,7 @@ export VERYFI_API_KEY="your_api_key_here"
       "veryfi-documents-ai": {
         enabled: true,
         // Keys loaded from environment variables:
-        // VERYFI_CLIENT_ID, VERYFI_USERNAME, VERYFI_API_KEY
+        // VERYFI_CLIENT_ID, VERYFI_API_KEY
       },
     },
   },
@@ -75,8 +77,7 @@ Or store keys directly in the config (use with caution):
         enabled: true,
         env: {
           VERYFI_CLIENT_ID: "your_client_id_here",
-          VERYFI_USERNAME: "your_username_here",
-          VERYFI_API_KEY: "your_api_key_here",
+          VERYFI_API_KEY: "vrfk_your_api_key_here",
         },
       },
     },
@@ -94,7 +95,7 @@ Or store keys directly in the config (use with caution):
 curl -X POST "https://api.veryfi.com/api/v8/partner/documents/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@invoice.pdf"
 ```
 
@@ -104,7 +105,7 @@ curl -X POST "https://api.veryfi.com/api/v8/partner/documents/" \
 curl -X POST "https://api.veryfi.com/api/v8/partner/bank-statements/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@bank-statement.pdf"
 ```
 
@@ -114,7 +115,7 @@ curl -X POST "https://api.veryfi.com/api/v8/partner/bank-statements/" \
 curl -X POST "https://api.veryfi.com/api/v8/partner/classify/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@document.pdf"
 ```
 
@@ -136,7 +137,7 @@ The Any Document endpoint supports 30+ document types via blueprints. Pass `blue
 ```bash
 curl -X POST "https://api.veryfi.com/api/v8/partner/any-documents/" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@passport.jpg" \
   -F "blueprint_name=passport"
 ```

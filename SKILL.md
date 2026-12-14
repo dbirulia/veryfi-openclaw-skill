@@ -6,7 +6,6 @@ metadata:
     requires:
       env:
         - VERYFI_CLIENT_ID
-        - VERYFI_USERNAME
         - VERYFI_API_KEY
     primaryEnv: VERYFI_CLIENT_ID
 ---
@@ -25,7 +24,7 @@ For Receipts and Invoices:
 curl -X POST "https://api.veryfi.com/api/v8/partner/documents/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@invoice.pdf"
 ```
 
@@ -72,7 +71,7 @@ For Bank Statements:
 curl -X POST "https://api.veryfi.com/api/v8/partner/bank-statements/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@bank-statement.pdf"
 ```
 
@@ -148,12 +147,15 @@ Response:
 https://app.veryfi.com/api/settings/keys/
 ```
 
-Save your API keys:
+Create a **client-scoped API key** (starts with `vrfk_`) and save it with your Client ID:
 ```bash
 export VERYFI_CLIENT_ID="your_client_id_here"
-export VERYFI_USERNAME="your_username_here"
-export VERYFI_API_KEY="your_api_key_here"
+export VERYFI_API_KEY="vrfk_your_api_key_here"
 ```
+
+Client-scoped keys authenticate with `Authorization: Bearer $VERYFI_API_KEY` plus the `Client-Id` header. No username is needed.
+
+> **Legacy keys:** Older API keys that don't start with `vrfk_` still work, but use the format `Authorization: apikey USERNAME:API_KEY` (e.g. `-H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY"`) together with `Client-Id`. Replace the `Bearer` header in the examples below with that one if you're still on a legacy key. New integrations should use a `vrfk_` key.
 
 ### 2. OpenClaw Configuration (Optional)
 
@@ -165,7 +167,7 @@ export VERYFI_API_KEY="your_api_key_here"
       "veryfi-documents-ai": {
         enabled: true,
         // Keys loaded from environment variables:
-        // VERYFI_CLIENT_ID, VERYFI_USERNAME, VERYFI_API_KEY
+        // VERYFI_CLIENT_ID, VERYFI_API_KEY
       },
     },
   },
@@ -181,8 +183,7 @@ export VERYFI_API_KEY="your_api_key_here"
         enabled: true,
         env: {
           VERYFI_CLIENT_ID: "your_client_id_here",
-          VERYFI_USERNAME: "your_username_here",
-          VERYFI_API_KEY: "your_api_key_here",
+          VERYFI_API_KEY: "vrfk_your_api_key_here",
         },
       },
     },
@@ -204,7 +205,7 @@ export VERYFI_API_KEY="your_api_key_here"
 curl -X POST "https://api.veryfi.com/api/v8/partner/documents/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@invoice.pdf"
 ```
 
@@ -219,7 +220,7 @@ BASE64_DATA=$(base64 -i invoice.pdf)
 curl -X POST "https://api.veryfi.com/api/v8/partner/documents/" \
   -H "Content-Type: application/json" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -d "{
     \"file_name\": \"invoice.pdf\",
     \"file_data\": \"$BASE64_DATA\"
@@ -232,7 +233,7 @@ curl -X POST "https://api.veryfi.com/api/v8/partner/documents/" \
 curl -X POST "https://api.veryfi.com/api/v8/partner/documents/" \
   -H "Content-Type: application/json" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -d '{
     "file_url": "https://example.com/invoice.pdf"
   }'
@@ -244,7 +245,7 @@ curl -X POST "https://api.veryfi.com/api/v8/partner/documents/" \
 curl -X POST "https://api.veryfi.com/api/v8/partner/any-documents/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@passport.jpg" \
   -F "blueprint_name=passport"
 ```
@@ -255,7 +256,7 @@ curl -X POST "https://api.veryfi.com/api/v8/partner/any-documents/" \
 curl -X POST "https://api.veryfi.com/api/v8/partner/checks/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@check.jpg"
 ```
 
@@ -265,7 +266,7 @@ curl -X POST "https://api.veryfi.com/api/v8/partner/checks/" \
 curl -X POST "https://api.veryfi.com/api/v8/partner/w9s/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@w9.pdf"
 ```
 
@@ -278,7 +279,7 @@ W-2 and W-8 forms do not have dedicated endpoints. Use the `any-documents` endpo
 curl -X POST "https://api.veryfi.com/api/v8/partner/any-documents/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@w2.pdf" \
   -F "blueprint_name=w2"
 
@@ -286,7 +287,7 @@ curl -X POST "https://api.veryfi.com/api/v8/partner/any-documents/" \
 curl -X POST "https://api.veryfi.com/api/v8/partner/any-documents/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@w8.pdf" \
   -F "blueprint_name=w8"
 ```
@@ -302,7 +303,7 @@ All extraction endpoints return an `ocr_text` field in the response containing t
 curl -X POST "https://api.veryfi.com/api/v8/partner/documents/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@document.pdf" \
   | jq '.ocr_text'
 ```
@@ -317,7 +318,7 @@ Identify the document type without full data extraction. Useful for routing docu
 curl -X POST "https://api.veryfi.com/api/v8/partner/classify/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@document.pdf"
 ```
 
@@ -341,7 +342,7 @@ To classify against custom types, pass a `document_types` array:
 curl -X POST "https://api.veryfi.com/api/v8/partner/classify/" \
   -H "Content-Type: multipart/form-data" \
   -H "Client-Id: $VERYFI_CLIENT_ID" \
-  -H "Authorization: apikey $VERYFI_USERNAME:$VERYFI_API_KEY" \
+  -H "Authorization: Bearer $VERYFI_API_KEY" \
   -F "file=@document.pdf" \
   -F 'document_types=["lease_agreement", "utility_bill", "pay_stub"]'
 ```
@@ -705,13 +706,14 @@ Veryfi enforces per-account rate limits. Exact limits depend on your plan tier.
 **400 Bad Request:**
 - Provide exactly one input: `file`, `file_url`, or `file_data` (for base64)
 - When using `file_data`, send as a JSON body (not multipart) with `file_name` and `file_data` fields
-- Verify Username, API Key and Client ID are valid
+- Verify your API Key and Client ID are valid
 - Check the `message` field in the JSON response for the specific error detail
 
 **401 Unauthorized:**
-- Your `Client-Id`, `VERYFI_USERNAME`, or `VERYFI_API_KEY` is incorrect or expired
+- Your `Client-Id` or `VERYFI_API_KEY` is incorrect or expired
 - Verify credentials at https://app.veryfi.com/api/settings/keys/
-- Check that the `Authorization` header format is exactly `apikey USERNAME:API_KEY` (no extra spaces)
+- For client-scoped keys (`vrfk_...`), the header must be exactly `Authorization: Bearer vrfk_...` and the `Client-Id` header must match the client the key was created for
+- For legacy keys (no `vrfk_` prefix), use `Authorization: apikey USERNAME:API_KEY` instead (no extra spaces)
 - Rotate your key if you suspect it was compromised
 
 **413 Payload Too Large:**
@@ -737,7 +739,8 @@ Veryfi enforces per-account rate limits. Exact limits depend on your plan tier.
 
 ## Tips
 
-- Store `VERYFI_CLIENT_ID`, `VERYFI_USERNAME`, and `VERYFI_API_KEY` in environment variables rather than hardcoding them
+- Store `VERYFI_CLIENT_ID` and `VERYFI_API_KEY` in environment variables rather than hardcoding them
+- Prefer client-scoped `vrfk_` keys; they don't need a username
 - Use `confidence_details=true` and `bounding_boxes=true` when you need per-field accuracy scores or element coordinates
 - For large volumes, classify documents first with `/classify/` and route to the appropriate extraction endpoint
 - Keep file sizes under 20 MB and stay within page limits (15 for invoices, 50 for bank statements)
